@@ -83,6 +83,7 @@ libxkbcommon0
 libudev1
 libcups2t64
 libcap2
+libsecret-1-0
 libusb-1.0-0
 libxtst6
 libxrandr2
