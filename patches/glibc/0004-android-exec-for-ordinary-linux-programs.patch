@@ -562,8 +562,13 @@ diff --color -urN a/sysdeps/unix/sysv/linux/aarch64/link.c b/sysdeps/unix/sysv/l
 +int
 +__linkat (int fromfd, const char *from, int tofd, const char *to, int flags)
 +{
-+  /* Same story; AT_FDCWD is what dpkg and friends use.  */
-+  return fxd_copy (from, to);
++  /* Copy for any AT_FDCWD call regardless of FLAGS: the copy semantics
++     cover dpkg's backup (no symlink-following subtleties involved), and
++     python's os.link arrives here with AT_SYMLINK_FOLLOW set.  Non-rootfs
++     dirfds go to the kernel as before.  */
++  if (fromfd == AT_FDCWD && tofd == AT_FDCWD)
++    return fxd_copy (from, to);
++  return INLINE_SYSCALL_CALL (linkat, fromfd, from, tofd, to, flags);
 +}
 +weak_alias (__linkat, linkat)
 +
