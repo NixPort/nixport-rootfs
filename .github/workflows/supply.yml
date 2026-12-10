@@ -32,6 +32,14 @@ on:
         description: 'On-device rootfs path (empty = /data/data/<fxd_package>/files/rootfs)'
         required: false
         default: ''
+      base_suffix:
+        description: 'Suffix of the base channel to consume (empty = tag_suffix)'
+        required: false
+        default: ''
+      fex_suffix:
+        description: 'Suffix of the fex channel to consume (empty = tag_suffix)'
+        required: false
+        default: ''
 permissions:
   contents: write
 
@@ -49,6 +57,8 @@ jobs:
       SUFFIX: ${{ github.event.inputs.tag_suffix }}
       FXD_PACKAGE: ${{ github.event.inputs.fxd_package }}
       FXD_ROOT: ${{ github.event.inputs.fxd_root }}
+      BASE_SUFFIX: ${{ github.event.inputs.base_suffix || github.event.inputs.tag_suffix }}
+      FEX_SUFFIX: ${{ github.event.inputs.fex_suffix || github.event.inputs.tag_suffix }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -82,30 +92,33 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          NXP_BASE_TAG: base-latest${BASE_SUFFIX}
         run: |
           scripts/fetch-base.sh rootfs-arm64.tar.gz rootfs-x86_64.tar.gz sysroot-arm64.tar.gz rootfs-arm64.packages.txt 2>&1 | tail -20
 
       # ---- 组件编译（全量；失败即红） ------------------------------------------
-      - name: Fetch glibc (base-latest)
+      - name: Fetch glibc (base channel)
         # glibc 归位 base.yml（与树同源同 run）：这里只拉取，不再编译。
         # fetch-base.sh 解包到 build/rootfs/glibc（顶层目录），挪到 assemble 期望的
         # build/glibc 位置。缺上游资产时 fail-fast，无本地重建回退（design D5）。
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          NXP_BASE_TAG: base-latest${BASE_SUFFIX}
         run: |
           scripts/fetch-base.sh glibc.tar.gz 2>&1 | tail -5
           rm -rf build/glibc && mv build/rootfs/glibc build/glibc
           source scripts/config.sh
           [[ -e "build/glibc/install$FXD_LDSO" ]] || { echo "glibc fetch failed: install$FXD_LDSO missing" >&2; exit 1; }
 
-      - name: Fetch fex (fex-latest release)
+      - name: Fetch fex (fex channel)
         # 范围修订：FEX 构建剥离至 fex.yml。拉取 + 契约校验（fx_package 一致 +
         # libc6 方向性：fex 的 libc6 上游版本 MUST NOT 新于 Runtime 树——旧符号
         # 跑在新 glibc 上合法，反向是运行时符号缺失）。无本地重建回退（design D5）。
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          NXP_FEX_TAG: fex-latest${FEX_SUFFIX}
         run: |
           scripts/fetch-fex.sh 2>&1 | tail -20
           # 契约校验独立成脚本（YAML 块标量里放 heredoc 会破坏缩进）

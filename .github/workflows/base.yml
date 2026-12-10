@@ -24,6 +24,18 @@ on:
         description: 'Pin the Debian archive (YYYYMMDDTHHMMSSZ); empty = live archive'
         required: false
         default: ''
+      fxd_package:
+        description: 'App package name baked into glibc/ELF interpreters (empty = ro.cobrabm.fexdroid)'
+        required: false
+        default: ''
+      fxd_root:
+        description: 'On-device rootfs path (empty = /data/data/<fxd_package>/files/rootfs)'
+        required: false
+        default: ''
+      tag_suffix:
+        description: 'Optional suffix for the release tag (empty = base-latest)'
+        required: false
+        default: ''
 permissions:
   contents: write
 
@@ -38,6 +50,9 @@ jobs:
     env:
       SUITE: ${{ github.event.inputs.suite || 'trixie' }}
       SNAPSHOT: ${{ github.event.inputs.snapshot }}
+      FXD_PACKAGE: ${{ github.event.inputs.fxd_package }}
+      FXD_ROOT: ${{ github.event.inputs.fxd_root }}
+      TAG_SUFFIX: ${{ github.event.inputs.tag_suffix }}
     steps:
       - uses: actions/checkout@v4
 
@@ -131,11 +146,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view base-latest >/dev/null 2>&1 || \
-            gh release create base-latest --target "$GITHUB_SHA" --prerelease --latest=false \
+          TAG="base-latest$TAG_SUFFIX"
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --target "$GITHUB_SHA" --prerelease --latest=false \
               --title "Nixport base assets (trees + sysroots)" \
-              --notes "Raw materials consumed by fex.yml / supply.yml / Port developers (sysroot-arm64). Contract: rootfs-arm64.packages.txt (libc6 version is the ABI baseline)."
-          gh release upload base-latest --clobber \
+              --notes "Raw materials consumed by fex.yml / supply.yml / Port developers (sysroot-arm64). Contract: rootfs-arm64.packages.txt (libc6 version is the ABI baseline). FXD_PACKAGE=${FXD_PACKAGE:-ro.cobrabm.fexdroid} FXD_ROOT=${FXD_ROOT:-/data/data/${FXD_PACKAGE:-ro.cobrabm.fexdroid}/files/rootfs}"
+          gh release upload "$TAG" --clobber \
             build/release/rootfs-arm64.tar.gz \
           build/release/glibc.tar.gz \
             build/release/sysroot-arm64.tar.gz \
@@ -143,5 +159,5 @@ jobs:
             build/release/rootfs-x86_64.tar.gz \
             build/release/rootfs-arm64.packages.txt \
             build/release/*.sha256
-          gh release edit base-latest --title "Nixport base assets ($SUITE) ${GITHUB_SHA:0:7}"
+          gh release edit "$TAG" --title "Nixport base assets ($SUITE) ${GITHUB_SHA:0:7}"
 

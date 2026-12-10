@@ -19,6 +19,18 @@ on:
         description: 'Pin the Debian archive (YYYYMMDDTHHMMSSZ); empty = live archive'
         required: false
         default: ''
+      fxd_package:
+        description: 'App package name baked into FEX interpreter/config (empty = ro.cobrabm.fexdroid)'
+        required: false
+        default: ''
+      fxd_root:
+        description: 'On-device rootfs path (empty = /data/data/<fxd_package>/files/rootfs)'
+        required: false
+        default: ''
+      tag_suffix:
+        description: 'Optional suffix for the release tag (empty = fex-latest)'
+        required: false
+        default: ''
 permissions:
   contents: write
 
@@ -33,6 +45,9 @@ jobs:
     env:
       FEX_TAG: ${{ github.event.inputs.fex_tag }}
       SNAPSHOT: ${{ github.event.inputs.snapshot }}
+      FXD_PACKAGE: ${{ github.event.inputs.fxd_package }}
+      FXD_ROOT: ${{ github.event.inputs.fxd_root }}
+      TAG_SUFFIX: ${{ github.event.inputs.tag_suffix }}
     steps:
       - uses: actions/checkout@v4
 
@@ -90,12 +105,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view fex-latest >/dev/null 2>&1 || \
-            gh release create fex-latest --target "$GITHUB_SHA" --prerelease --latest=false \
+          TAG="fex-latest$TAG_SUFFIX"
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --target "$GITHUB_SHA" --prerelease --latest=false \
               --title "Nixport fex + thunks" \
-              --notes "FEX interpreter + host/guest thunks + ALSA runtime. Contract: contract.json (libc6 / fx_package). Consumed by the main supply pipeline (assemble-payload)."
-          gh release upload fex-latest --clobber \
+              --notes "FEX interpreter + host/guest thunks + ALSA runtime. Contract: contract.json (libc6 / fx_package). Consumed by the main supply pipeline (assemble-payload). FXD_PACKAGE=${FXD_PACKAGE:-ro.cobrabm.fexdroid} FXD_ROOT=${FXD_ROOT:-/data/data/${FXD_PACKAGE:-ro.cobrabm.fexdroid}/files/rootfs}"
+          gh release upload "$TAG" --clobber \
             build/release/fex/fex-install.tar.gz \
             build/release/fex/fex-install.tar.gz.sha256 \
             build/release/fex/contract.json
-          gh release edit fex-latest --title "Nixport fex (${FEX_TAG:-FEX-2609}) ${GITHUB_SHA:0:7}"
+          gh release edit "$TAG" --title "Nixport fex (${FEX_TAG:-FEX-2609}) ${GITHUB_SHA:0:7}"
