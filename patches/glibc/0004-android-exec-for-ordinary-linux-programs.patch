@@ -523,7 +523,7 @@ diff --color -urN a/sysdeps/unix/sysv/linux/aarch64/link.c b/sysdeps/unix/sysv/l
 +  int in = __open_nocancel (from, O_RDONLY | O_CLOEXEC);
 +  if (in < 0)
 +    return -1;
-+  struct stat64 st;
++  struct stat st;
 +  if (__fxstat (1, in, &st) != 0)
 +    {
 +      __close_nocancel (in);
