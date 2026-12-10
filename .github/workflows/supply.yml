@@ -24,6 +24,14 @@ on:
         description: 'Optional suffix for the release tags (empty = *-latest)'
         required: false
         default: ''
+      fxd_package:
+        description: 'App package name baked into glibc/ELF interpreters (empty = ro.cobrabm.fexdroid)'
+        required: false
+        default: ''
+      fxd_root:
+        description: 'On-device rootfs path (empty = /data/data/<fxd_package>/files/rootfs)'
+        required: false
+        default: ''
 permissions:
   contents: write
 
@@ -39,6 +47,8 @@ jobs:
       SUITE: ${{ github.event.inputs.suite || 'trixie' }}
       SNAPSHOT: ${{ github.event.inputs.snapshot }}
       SUFFIX: ${{ github.event.inputs.tag_suffix }}
+      FXD_PACKAGE: ${{ github.event.inputs.fxd_package }}
+      FXD_ROOT: ${{ github.event.inputs.fxd_root }}
     steps:
       - uses: actions/checkout@v4
         with:

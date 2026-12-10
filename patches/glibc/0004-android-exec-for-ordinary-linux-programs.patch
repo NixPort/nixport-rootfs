@@ -17,7 +17,7 @@ trapped by Android's filter, so the kernel has none): Valve's client asks for it
 diff --color -urN a/sysdeps/unix/sysv/linux/aarch64/execve.c b/sysdeps/unix/sysv/linux/aarch64/execve.c
 --- a/sysdeps/unix/sysv/linux/aarch64/execve.c
 +++ b/sysdeps/unix/sysv/linux/aarch64/execve.c
-@@ -0,0 +1,217 @@
+@@ -0,0 +1,229 @@
 +/* fexdroid: execve for programs made for an ordinary Linux.
 +
 +   Looked at before the kernel is asked:
@@ -38,6 +38,7 @@ diff --color -urN a/sysdeps/unix/sysv/linux/aarch64/execve.c b/sysdeps/unix/sysv
 +#include <fcntl.h>
 +#include <limits.h>
 +#include <not-cancel.h>
++#include <stdlib.h>
 +#include <string.h>
 +#include <sys/mman.h>
 +#include <sysdep.h>
@@ -98,6 +99,17 @@ diff --color -urN a/sysdeps/unix/sysv/linux/aarch64/execve.c b/sysdeps/unix/sysv
 +__execve (const char *path, char *const argv[], char *const envp[])
 +{
 +  if (path == NULL || argv == NULL)
++    return INLINE_SYSCALL_CALL (execve, path, argv, envp);
++
++  /* GameAgent switch: GA_EXEC_BYPASS set -> plain kernel execve, no
++     takeover.  proot (ptrace path translator) runs the guest itself and
++     translates paths at the syscall layer; the takeover must stay silent
++     there or the two translators stack.  Cached after the first call;
++     the value never changes within a process.  */
++  static int bypass;
++  if (bypass == 0)
++    bypass = getenv ("GA_EXEC_BYPASS") != NULL ? 1 : -1;
++  if (bypass > 0)
 +    return INLINE_SYSCALL_CALL (execve, path, argv, envp);
 +
 +  char full[PATH_MAX];

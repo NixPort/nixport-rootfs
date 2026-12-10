@@ -12,7 +12,9 @@
 # 设备侧 rootfs 路径烧进 glibc 与每个 ELF interpreter，必须与应用包名一致；
 # 改动 FXD_PACKAGE 会作用于下一次发布的全部组件。
 FXD_PACKAGE="${FXD_PACKAGE:-ro.cobrabm.fexdroid}"
-FXD_ROOT="/data/data/${FXD_PACKAGE}/files/rootfs"
+# FXD_ROOT 可由环境覆盖(GameAgent 等其他 app 的环境根布局不同);缺省保持
+# fexdroid 的 files/rootfs 布局,已发布 payload 的构建路径不受影响。
+FXD_ROOT="${FXD_ROOT:-/data/data/${FXD_PACKAGE}/files/rootfs}"
 FXD_MULTIARCH="aarch64-linux-gnu"
 FXD_LIBDIR="${FXD_ROOT}/usr/lib/${FXD_MULTIARCH}"
 FXD_LDSO="${FXD_LIBDIR}/ld-linux-aarch64.so.1"
