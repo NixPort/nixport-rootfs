@@ -439,7 +439,7 @@ diff --color -urN a/sysdeps/unix/sysv/linux/aarch64/Makefile b/sysdeps/unix/sysv
 +
 +# fexdroid: which program runs when the kernel was given the loader (fxd-exe.c)
 +ifeq ($(subdir),posix)
-+sysdep_routines += fxd-exe fxd-link
++sysdep_routines += fxd-exe
 +endif
 diff --color -urN a/sysdeps/unix/sysv/linux/aarch64/readlinkat.c b/sysdeps/unix/sysv/linux/aarch64/readlinkat.c
 --- a/sysdeps/unix/sysv/linux/aarch64/readlinkat.c
