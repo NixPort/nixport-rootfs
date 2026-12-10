@@ -23,7 +23,8 @@ docker run --rm --platform linux/arm64 --user "$(id -u):$(id -g)" \
   -e PATH="$FXD_ROOT/usr/bin:$FXD_ROOT/bin" -e HOME="$FXD_ROOT/home" -e LANG=C.UTF-8 \
   -e TMPDIR="$FXD_ROOT/tmp" -e FXD_ROOT="$FXD_ROOT" -e FEX_ROOTFS="$FILES/x86_64" \
   -e FEX_APP_CONFIG_LOCATION="$FXD_ROOT/home/.fex-emu/" -e FEX_APP_DATA_LOCATION="$FXD_ROOT/home/.fex-emu/" \
-  --entrypoint "$FXD_ROOT/bin/sh" fexdroid-empty:arm64 -c "$CMD"
+  --entrypoint "$FXD_ROOT/bin/sh" fexdroid-empty:arm64 -c "$CMD" \
+  || echo ">> 设备路径挂载失败(rc=$?),继续浅路径对照"
 echo ">> 诊断: 浅路径对照(同一棵树挂 /stage)"
 docker run --rm --platform linux/arm64 --user "$(id -u):$(id -g)" \
   -v "$STAGE/arm64:/stage" \
