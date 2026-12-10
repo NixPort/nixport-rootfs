@@ -24,7 +24,22 @@ docker run --rm --platform linux/arm64 --user "$(id -u):$(id -g)" \
   -e TMPDIR="$FXD_ROOT/tmp" -e FXD_ROOT="$FXD_ROOT" -e FEX_ROOTFS="$FILES/x86_64" \
   -e FEX_APP_CONFIG_LOCATION="$FXD_ROOT/home/.fex-emu/" -e FEX_APP_DATA_LOCATION="$FXD_ROOT/home/.fex-emu/" \
   --entrypoint "$FXD_ROOT/bin/sh" fexdroid-empty:arm64 -c "$CMD" \
-  || echo ">> 设备路径挂载失败(rc=$?),继续浅路径对照"
+  || echo ">> 设备路径挂载失败(rc=$?),继续对照实验"
+
+echo ">> 诊断 v2: 变体1——深挂载,entrypoint=挂载点内的 bin 目录(判挂载点存在性)"
+docker run --rm --platform linux/arm64 \
+  -v "$STAGE/arm64:$FILES/rootfs" \
+  --entrypoint "$FXD_ROOT/bin" fexdroid-empty:arm64 2>&1 | head -3
+echo ">> 变体1结束"
+
+echo ">> 诊断 v2: 变体2——深浅双挂载,从浅 shell 查深挂载内容"
+docker run --rm --platform linux/arm64 \
+  -v "$STAGE/arm64:$FILES/rootfs" -v "$STAGE/arm64:/stage:ro" \
+  --entrypoint /stage/usr/bin/dash fexdroid-empty:arm64 -c '
+    echo "[dash 跑起来了]"; echo "[深挂载点顶层]"; ls "$0/rootfs" 2>&1 | head -6
+    echo "[深挂载点 bin]"; ls -la "$0/rootfs/bin" 2>&1 | head -3
+  ' "/data/data/com.gameagent/files/environments/debian" 2>&1 | head -12
+echo ">> 变体2结束"
 echo ">> 诊断: 浅路径对照(同一棵树挂 /stage)"
 docker run --rm --platform linux/arm64 --user "$(id -u):$(id -g)" \
   -v "$STAGE/arm64:/stage" \
