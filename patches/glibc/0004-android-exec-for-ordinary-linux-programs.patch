@@ -555,10 +555,8 @@ diff --color -urN a/sysdeps/unix/sysv/linux/aarch64/link.c b/sysdeps/unix/sysv/l
 +int
 +__link (const char *from, const char *to)
 +{
-+  if (INLINE_SYSCALL_CALL (link, from, to) == 0)
-+    return 0;
-+  if (errno != EACCES && errno != EPERM && errno != ENOSYS)
-+    return -1;
++  /* This glibc only runs on Android, where the kernel refuses hard links in
++     app data dirs -- always copy, never ask the kernel.  */
 +  return fxd_copy (from, to);
 +}
 +weak_alias (__link, link)
@@ -566,8 +564,7 @@ diff --color -urN a/sysdeps/unix/sysv/linux/aarch64/link.c b/sysdeps/unix/sysv/l
 +int
 +__linkat (int fromfd, const char *from, int tofd, const char *to, int flags)
 +{
-+  if (flags == 0 && fromfd == AT_FDCWD && tofd == AT_FDCWD)
-+    return __link (from, to);
-+  return INLINE_SYSCALL_CALL (linkat, fromfd, from, tofd, to, flags);
++  /* Same story; AT_FDCWD is what dpkg and friends use.  */
++  return fxd_copy (from, to);
 +}
 +weak_alias (__linkat, linkat)
