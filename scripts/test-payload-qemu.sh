@@ -43,9 +43,4 @@ if [ "$CLEAN_DEVICE_PATH" = 1 ]; then
   sudo rm -rf "$FXD_ROOT" "$FILES/x86_64"
 fi
 
-echo ">> 诊断: 浅路径对照(同一棵树挂 /stage)"
-docker run --rm --platform linux/arm64 --user "$(id -u):$(id -g)" \
-  -v "$STAGE/arm64:/stage" \
-  -e PATH="/stage/usr/bin:/stage/bin" -e HOME="/stage/home" -e LANG=C.UTF-8 \
-  -e FXD_ROOT="$FXD_ROOT" \
-  --entrypoint /stage/bin/sh fexdroid-empty:arm64 -c "echo ok && ls /stage/bin/sh"
+
