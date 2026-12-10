@@ -503,7 +503,7 @@ diff --color -urN a/sysdeps/unix/sysv/linux/aarch64/readlink.c b/sysdeps/unix/sy
 diff --color -urN a/sysdeps/unix/sysv/linux/aarch64/link.c b/sysdeps/unix/sysv/linux/aarch64/link.c
 --- a/sysdeps/unix/sysv/linux/aarch64/link.c
 +++ b/sysdeps/unix/sysv/linux/aarch64/link.c
-@@ -0,0 +1,63 @@
+@@ -0,0 +1,68 @@
 +/* GameAgent/fexdroid: hard links fall back to copies.
 +
 +   Android blocks link() inside app data dirs (EACCES), and dpkg backs its
