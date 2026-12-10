@@ -92,8 +92,8 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          NXP_BASE_TAG: base-latest${BASE_SUFFIX}
         run: |
+          export NXP_BASE_TAG="base-latest${BASE_SUFFIX}"
           scripts/fetch-base.sh rootfs-arm64.tar.gz rootfs-x86_64.tar.gz sysroot-arm64.tar.gz rootfs-arm64.packages.txt 2>&1 | tail -20
 
       # ---- 组件编译（全量；失败即红） ------------------------------------------
@@ -104,8 +104,8 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          NXP_BASE_TAG: base-latest${BASE_SUFFIX}
         run: |
+          export NXP_BASE_TAG="base-latest${BASE_SUFFIX}"
           scripts/fetch-base.sh glibc.tar.gz 2>&1 | tail -5
           rm -rf build/glibc && mv build/rootfs/glibc build/glibc
           source scripts/config.sh
@@ -118,8 +118,8 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          NXP_FEX_TAG: fex-latest${FEX_SUFFIX}
         run: |
+          export NXP_FEX_TAG="fex-latest${FEX_SUFFIX}"
           scripts/fetch-fex.sh 2>&1 | tail -20
           # 契约校验独立成脚本（YAML 块标量里放 heredoc 会破坏缩进）
           python3 scripts/validate-fex-contract.py \
