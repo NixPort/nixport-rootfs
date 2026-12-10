@@ -564,10 +564,10 @@ diff --color -urN a/sysdeps/unix/sysv/linux/aarch64/link.c b/sysdeps/unix/sysv/l
 +weak_alias (__link, link)
 +
 +int
-+__linkat (int fd, const char *from, const char *to, int flags)
++__linkat (int fromfd, const char *from, int tofd, const char *to, int flags)
 +{
-+  if (flags == 0 && fd == AT_FDCWD)
++  if (flags == 0 && fromfd == AT_FDCWD && tofd == AT_FDCWD)
 +    return __link (from, to);
-+  return INLINE_SYSCALL_CALL (linkat, fd, from, fd, to, flags);
++  return INLINE_SYSCALL_CALL (linkat, fromfd, from, tofd, to, flags);
 +}
 +weak_alias (__linkat, linkat)
