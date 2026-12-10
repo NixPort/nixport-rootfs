@@ -10,6 +10,10 @@ scripts/ensure-binfmt.sh >/dev/null
 FILES="/data/data/$FXD_PACKAGE/files"
 STAGE="$PWD/build/payload-stage"
 CMD="${1:-uname -a; ls /; echo; ls \$FXD_ROOT}"
+# GameAgent 渠道诊断:确认挂载源与烧录路径(深层 FXD_ROOT 首次使用)
+echo ">> 诊断: STAGE/arm64 顶层"; ls "$STAGE/arm64" 2>&1 | head -8
+echo ">> 诊断: bin/sh"; ls -la "$STAGE/arm64/bin/sh" "$STAGE/arm64/bin" 2>&1 | head -4
+echo ">> 诊断: loader"; ls -la "$STAGE/arm64/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1" 2>&1
 docker run --rm --platform linux/arm64 --user "$(id -u):$(id -g)" \
   -v "$STAGE/arm64:$FILES/rootfs" -v "$STAGE/x86_64:$FILES/x86_64:ro" \
   -e PATH="$FXD_ROOT/usr/bin:$FXD_ROOT/bin" -e HOME="$FXD_ROOT/home" -e LANG=C.UTF-8 \
