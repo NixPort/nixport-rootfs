@@ -566,3 +566,4 @@ diff --color -urN a/sysdeps/unix/sysv/linux/aarch64/link.c b/sysdeps/unix/sysv/l
 +  return fxd_copy (from, to);
 +}
 +weak_alias (__linkat, linkat)
++
