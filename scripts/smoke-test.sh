@@ -109,9 +109,9 @@ echo ">> 2.5/3 成品 payload 自测（qemu：seccomp-wrap / shmtest，spec 发�
 # content — run the runtime self-tests here under qemu so the app release chain
 # never needs docker/qemu.
 if [[ -d build/payload-stage/arm64 ]]; then
-  scripts/test-payload-qemu.sh "/data/data/$FXD_PACKAGE/files/rootfs/opt/fexdroid-tests/seccomp-wrap" 2>&1 | tail -5 \
+  scripts/test-payload-qemu.sh "/data/data/$FXD_PACKAGE/files/rootfs/opt/fexdroid-tests/seccomp-wrap" 2>&1 | tail -30 \
     || fail "payload self-test failed: seccomp-wrap"
-  scripts/test-payload-qemu.sh "/data/data/$FXD_PACKAGE/files/rootfs/opt/fexdroid-tests/shmtest all" 2>&1 | tail -5 \
+  scripts/test-payload-qemu.sh "/data/data/$FXD_PACKAGE/files/rootfs/opt/fexdroid-tests/shmtest all" 2>&1 | tail -30 \
     || fail "payload self-test failed: shmtest"
   pass "payload qemu self-tests (seccomp-wrap + shmtest)"
 else

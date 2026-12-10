@@ -10,13 +10,23 @@ scripts/ensure-binfmt.sh >/dev/null
 FILES="/data/data/$FXD_PACKAGE/files"
 STAGE="$PWD/build/payload-stage"
 CMD="${1:-uname -a; ls /; echo; ls \$FXD_ROOT}"
-# GameAgent 渠道诊断:确认挂载源与烧录路径(深层 FXD_ROOT 首次使用)
-echo ">> 诊断: STAGE/arm64 顶层"; ls "$STAGE/arm64" 2>&1 | head -8
-echo ">> 诊断: bin/sh"; ls -la "$STAGE/arm64/bin/sh" "$STAGE/arm64/bin" 2>&1 | head -4
-echo ">> 诊断: loader"; ls -la "$STAGE/arm64/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1" 2>&1
+# GameAgent 渠道诊断:深层 FXD_ROOT 首次接管——设备路径 vs 浅路径对照
+echo ">> 诊断: STAGE/arm64 顶层"
+ls "$STAGE/arm64" 2>&1 | head -8 || true
+echo ">> 诊断: bin/sh"
+ls -la "$STAGE/arm64/bin/sh" "$STAGE/arm64/bin" 2>&1 | head -4 || true
+echo ">> 诊断: loader"
+ls -la "$STAGE/arm64/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1" 2>&1 || true
+echo ">> 诊断: 设备路径挂载"
 docker run --rm --platform linux/arm64 --user "$(id -u):$(id -g)" \
   -v "$STAGE/arm64:$FILES/rootfs" -v "$STAGE/x86_64:$FILES/x86_64:ro" \
   -e PATH="$FXD_ROOT/usr/bin:$FXD_ROOT/bin" -e HOME="$FXD_ROOT/home" -e LANG=C.UTF-8 \
   -e TMPDIR="$FXD_ROOT/tmp" -e FXD_ROOT="$FXD_ROOT" -e FEX_ROOTFS="$FILES/x86_64" \
   -e FEX_APP_CONFIG_LOCATION="$FXD_ROOT/home/.fex-emu/" -e FEX_APP_DATA_LOCATION="$FXD_ROOT/home/.fex-emu/" \
   --entrypoint "$FXD_ROOT/bin/sh" fexdroid-empty:arm64 -c "$CMD"
+echo ">> 诊断: 浅路径对照(同一棵树挂 /stage)"
+docker run --rm --platform linux/arm64 --user "$(id -u):$(id -g)" \
+  -v "$STAGE/arm64:/stage" \
+  -e PATH="/stage/usr/bin:/stage/bin" -e HOME="/stage/home" -e LANG=C.UTF-8 \
+  -e FXD_ROOT="$FXD_ROOT" \
+  --entrypoint /stage/bin/sh fexdroid-empty:arm64 -c "echo ok && ls /stage/bin/sh"
